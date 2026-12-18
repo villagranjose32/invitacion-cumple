@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050505">
 <title>Joaquín XVIII — La pista es tuya</title>
+<meta name="description" content="Estás invitado a los 18 de Joaquín. Martes 22 de diciembre, 22:00 hs, Finca Olivia.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:url" content="https://cumpledejoaquin.netlify.app/">
+<meta property="og:title" content="Joaquín XVIII — La pista es tuya">
+<meta property="og:description" content="Estás invitado a los 18 de Joaquín. Martes 22 de diciembre, 22:00 hs, Finca Olivia.">
+<meta property="og:image" content="https://cumpledejoaquin.netlify.app/vista-previa.jpg">
+<meta property="og:image:secure_url" content="https://cumpledejoaquin.netlify.app/vista-previa.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Invitación a los 18 de Joaquín">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Joaquín XVIII — La pista es tuya">
+<meta name="twitter:description" content="Estás invitado a los 18 de Joaquín. Martes 22 de diciembre, 22:00 hs, Finca Olivia.">
+<meta name="twitter:image" content="https://cumpledejoaquin.netlify.app/vista-previa.jpg">
 <style>
 :root{--gold:#d7b56d;--gold2:#f4dfaa;--ink:#050505}
 *{box-sizing:border-box}
@@ -109,7 +125,7 @@ h1{font-size:clamp(46px,15vw,104px);margin-top:0}
 <body>
 <canvas id="fuegos" aria-hidden="true"></canvas>
 <div id="luces" aria-hidden="true"><i></i><i></i><i></i></div>
-<div id="toque" hidden>Tocá la pantalla</div>
+<div id="toque" hidden>🔊 Tocá para activar la música</div>
 <header class="hero" id="inicio">
   <div class="beam"></div><div class="beam b2"></div>
   <div class="piso" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
@@ -185,13 +201,23 @@ function rollo(t){
 }
 requestAnimationFrame(rollo);
 ritmo();
-const eventos=['click','touchend','keydown'];
+// Intenta arrancar la música apenas abre; si el navegador lo bloquea,
+// arranca con el primer gesto (tocar, deslizar, scroll o tecla).
+const eventos=['pointerdown','touchstart','touchend','mousedown','click','keydown','scroll','wheel','touchmove'];
+const opc={passive:true,capture:true};
+let sonando=false;
 function tocar(){
-  return audio.play().then(()=>{toque.hidden=true;eventos.forEach(v=>removeEventListener(v,tocar));}).catch(()=>{toque.hidden=false;});
+  if(sonando||document.hidden)return;
+  audio.muted=false;
+  audio.play().then(()=>{sonando=true;toque.hidden=true;eventos.forEach(v=>removeEventListener(v,tocar,opc));})
+    .catch(()=>{setTimeout(()=>{if(!sonando)toque.hidden=false;},1500);});
 }
-eventos.forEach(v=>addEventListener(v,tocar));
+eventos.forEach(v=>addEventListener(v,tocar,opc));
+audio.preload='auto';
 tocar();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.pause();else tocar();});
+addEventListener('pageshow',tocar);
+addEventListener('focus',tocar);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.pause();sonando=false;eventos.forEach(v=>addEventListener(v,tocar,opc));}else tocar();});
 </script>
 <script>
 (()=>{const fin=new Date('2026-12-22T22:00:00-03:00').getTime(),el=document.getElementById('cuenta'),n=el.querySelectorAll('b');
